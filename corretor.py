@@ -70,16 +70,16 @@ def distanciaLevenshtein(a: str, b: str) -> int:
 
     return tab[x][y]
 
+cache = {}
+
 # Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
 def sugerirCorrecoes(
     palavra: str, dicionario: set, k: int = 3
 ) -> list[tuple[str, int]]:
-    # Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
-    cache = {}
 
     memo = cache.get(palavra)
 
-    if memo != None:
+    if memo is not None:
         return memo
 
     tuplas = []
