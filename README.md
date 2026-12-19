@@ -241,79 +241,71 @@ Para analisar a complexidade do programa, consideramos as seguintes variáveis:
 - $D$: quantidade de palavras distintas no dicionário.
 - $C$: quantidade total de caracteres das palavras do dicionário.
 - $U$: quantidade de ocorrências de palavras desconhecidas no texto.
+- $U_d$: quantidade de palavras desconhecidas distintas em minúsculas ($U_d \le U$).
 - $m$: comprimento de uma palavra desconhecida.
 - $n$: comprimento de uma palavra candidata do dicionário.
+- $m_{\max}$: comprimento máximo das palavras desconhecidas no texto.
 
 **Carregamento do dicionário**
 
-A função `carregarDicionario` percorre todas as linhas do arquivo, realizando operações de remoção de espaços, conversão para minúsculas e verificação dos caracteres. Considerando $C$ como a quantidade total de caracteres das entradas do dicionário, o custo de leitura e processamento é $\Theta(C)$.
-
-A inserção das palavras no conjunto permite consultas de pertencimento em tempo esperado $O(1)$ por palavra, considerando o custo das operações de hash como constante.
+A função `carregarDicionario` percorre todas as linhas do arquivo, realizando operações de remoção de espaços, conversão para minúsculas e verificação dos caracteres. Considerando $C$ como a quantidade total de caracteres das entradas do dicionário, o custo de leitura e processamento é $\Theta(C)$. A inserção das palavras no conjunto permite consultas de pertencimento em tempo esperado $O(1)$ por palavra, considerando o custo das operações de hash como constante.
 
 **Extração das palavras**
 
-A função `extrairPalavras` percorre cada caractere do texto uma única vez, identificando as palavras e suas posições.
-
-Portanto, sua complexidade de tempo é:
-
-$$\Theta(L)$$
+A função `extrairPalavras` percorre cada caractere do texto uma única vez, identificando as palavras e suas posições. Portanto, sua complexidade de tempo é: $\Theta(L)$
 
 **Consulta das palavras no dicionário**
 
-O programa percorre as $P$ ocorrências extraídas e verifica se cada palavra pertence ao conjunto do dicionário.
-
-Considerando o custo esperado constante de consulta em um conjunto Python, essa etapa possui complexidade esperada:
-
-$$O(P)$$
+O programa percorre as $P$ ocorrências extraídas e verifica se cada palavra pertence ao conjunto do dicionário. Considerando o custo esperado constante de consulta em um conjunto Python, essa etapa possui complexidade esperada: $O(P)$
 
 **Seleção e ordenação das sugestões**
 
-Para cada ocorrência desconhecida, a função `sugerirCorrecoes` percorre as $D$ palavras distintas do dicionário e calcula a distância entre a palavra desconhecida e cada candidata.
+Para cada palavra desconhecida distinta, a função `sugerirCorrecoes` percorre as $D$ palavras do dicionário e calcula a distância entre a palavra desconhecida e cada candidata. 
 
-Para uma palavra desconhecida de comprimento $m$ e uma candidata de comprimento $n$, a função `distanciaLevenshtein` constrói e preenche uma tabela com $(m+1)(n+1)$ células. Como cada célula realiza uma quantidade constante de operações, o cálculo da distância possui complexidade:
+Para uma palavra desconhecida de comprimento $m$ e uma candidata de comprimento $n$, a função `distanciaLevenshtein` constrói e preenche uma tabela com $(m+1)(n+1)$ células. Como cada célula realiza uma quantidade constante de operações, o cálculo da distância possui complexidade: $\Theta((m+1)(n+1))$
 
-$$\Theta((m+1)(n+1))$$
-
-Assim, para uma ocorrência desconhecida, o custo de calcular todas as distâncias é:
+Assim, para uma palavra desconhecida, o custo de calcular todas as distâncias é: 
 
 $$\Theta\left(\sum_{w \in dicionario}(m+1)(|w|+1)\right)$$
 
 Após os cálculos, as $D$ candidatas são ordenadas pela distância e, em caso de empate, pela ordem alfabética. Como a ordenação utiliza `sort()` do Python, seu custo é $O(D\log D)$ no pior caso.
 
-Para as $U$ ocorrências desconhecidas, considerando os comprimentos individuais das palavras, o custo total dessa etapa é:
+**Análise do cache**
 
-$$O\left(\sum_{u=1}^{U}\sum_{w \in dicionario}(|u|+1)(|w|+1)+UD\log D\right)$$
+O programa utiliza um dicionário auxiliar (`cache`) para armazenar as sugestões das palavras desconhecidas já processadas. Antes de calcular novas sugestões, a função `sugerirCorrecoes` verifica se a palavra já possui um resultado armazenado.
 
-**Análise de tempo e espaço do cache**
+Dessa forma, os cálculos de distância e a ordenação das candidatas são realizados somente para as $U_d$ palavras desconhecidas distintas. As $U-U_d$ ocorrências repetidas recuperam diretamente as sugestões armazenadas, evitando a repetição desses cálculos.
 
-Sejam:
-
-- $U_d$: número de palavras desconhecidas distintas em minúsculas ($U_d \le U$);
-- $k$: quantidade máxima de sugestões ($k = 3$);
-- $\vert{}u\vert{}$ e $\vert{}w\vert{}$: comprimentos da palavra desconhecida $u$ e da palavra $w \in \text{dicionario}$, respectivamente;
-- $m_{\max}$: comprimento máximo das palavras desconhecidas no texto.
-
-Sem o cache, cada uma das $U$ ocorrências desconhecidas exigiria percorrer todas as palavras do dicionário, construir as tabelas de Programação Dinâmica de custo $(\vert{}u\vert{} + 1)(\vert{}w\vert{} + 1)$ e ordenar os $D$ pares em $O(D \log D)$ comparações, resultando em:
+Assim, considerando os comprimentos individuais das palavras desconhecidas, o custo total da seleção e ordenação das sugestões é:
 
 $$
-O\left(\sum_{u=1}^{U}\sum_{w \in dicionario}(\vert{}u\vert{}+1)(\vert{}w\vert{}+1)+UD\log D\right)
+O\left(
+\sum_{u=1}^{U_d}\sum_{w \in dicionario}
+(|u|+1)(|w|+1)
++
+U_dD\log D
+\right)
 $$
 
-Com o cache, esse processamento completo ocorre somente para as $U_d$ palavras desconhecidas distintas. As $U - U_d$ repetições são atendidas por consulta direta em tabela hash, com custo médio $O(1)$ para acesso (ou $O(\vert{}u\vert{})$ considerando o cálculo do hash da chave), resultando em:
-
-$$
-O\left(\sum_{u=1}^{U_d}\sum_{w \in dicionario}(\vert{}u\vert{}+1)(\vert{}w\vert{}+1) + U_d D \log D + (U - U_d) m_{\max}\right)
-$$
-
-No pior caso, quando nenhuma palavra desconhecida se repete ($U_d = U$), a complexidade assintótica de tempo é equivalente à da versão sem cache, acrescida apenas do custo de inserção e consulta no dicionário de cache. Na prática, quanto maior a repetição de palavras ausentes no texto, maior é a redução no tempo total de execução.
-
-Em relação ao espaço, o cache armazena até $U_d$ chaves de comprimento até $m_{\max}$ e, para cada uma, uma lista com até $k$ pares `(candidata, distancia)`. Como as candidatas em Python reaproveitam as referências às strings já presentes no dicionário em memória, o espaço adicional exigido pelo cache é $O(U_d(m_{\max} + k))$, valor pequeno frente ao espaço ocupado pelo dicionário completo.
+As consultas ao cache possuem custo esperado constante por acesso, considerando as operações de hash como constantes. Como são realizadas para as $U$ ocorrências desconhecidas, seu custo total é $O(U)$, já contemplado pelo termo $O(P)$, uma vez que $U \le P$.
 
 **Complexidade total**
 
-Somando as etapas, a complexidade de tempo esperada do programa é:
+Somando as etapas, a complexidade de tempo esperada do programa, considerando a utilização do cache, é:
 
-$$O\left(C+L+P+\sum_{u=1}^{U}\sum_{w \in dicionario}(|u|+1)(|w|+1)+UD\log D\right)$$
+$$
+\boxed{
+O\left(
+C+L+P+
+\sum_{u=1}^{U_d}\sum_{w \in dicionario}
+(|u|+1)(|w|+1)
++
+U_dD\log D
+\right)
+}
+$$
+
+No pior caso, quando nenhuma palavra desconhecida se repete, temos $U_d=U$, e o cache não reduz a quantidade de cálculos de distância e ordenações. Por outro lado, quanto maior a repetição de palavras desconhecidas no texto, menor será a quantidade de vezes que essas operações precisarão ser realizadas.
 
 ### Complexidade de Espaço
 
@@ -322,14 +314,12 @@ As principais estruturas utilizadas pelo programa são:
 - **Dicionário:** o conjunto armazena as $D$ palavras distintas, ocupando espaço proporcional à quantidade total de caracteres armazenados, $O(C)$.
 - **Texto de entrada:** o conteúdo completo do arquivo é armazenado em uma string, ocupando $O(L)$.
 - **Lista de palavras extraídas:** armazena as $P$ ocorrências, incluindo suas posições e grafias originais. Seu espaço é proporcional a $O(P+L)$.
-- **Tabela de Levenshtein:** para duas palavras de comprimentos $m$ e $n$, a tabela possui $(m+1)$ linhas e $(n+1)$ colunas, ocupando:
-
-$$\Theta((m+1)(n+1))$$
-
+- **Tabela de Levenshtein:** para duas palavras de comprimentos $m$ e $n$, a tabela possui $(m+1)$ linhas e $(n+1)$ colunas, ocupando: $\Theta((m+1)(n+1))$
 - **Lista de candidatas:** durante o processamento de uma ocorrência desconhecida, são armazenados temporariamente os pares correspondentes às $D$ candidatas e suas distâncias, ocupando $O(D)$ posições.
+- **Cache:** armazena as sugestões das $U_d$ palavras desconhecidas distintas. Considerando que cada palavra possui comprimento máximo $m_{\max}$ e que são armazenadas até $k=3$ sugestões por palavra, o espaço adicional é $O(U_d(m_{\max}+k))$.
 - **Resultados desconhecidos:** as ocorrências e suas respectivas sugestões são armazenadas até a geração do arquivo de saída. Como são mantidas apenas as três melhores sugestões para cada ocorrência, esse armazenamento ocupa $O(U)$ posições, desconsiderando os caracteres das palavras.
 
-Como a tabela de distâncias e a lista de candidatas são criadas novamente para cada comparação ou ocorrência, seus espaços podem ser reutilizados após o término de cada processamento. Assim, considerando as estruturas mantidas simultaneamente, o espaço auxiliar depende principalmente do dicionário, do texto, das palavras extraídas, dos resultados armazenados e da maior tabela utilizada durante uma comparação.
+Como a tabela de Levenshtein e a lista de candidatas são estruturas temporárias, seus espaços podem ser reutilizados a cada nova palavra desconhecida distinta processada. Por outro lado, o cache e os resultados desconhecidos permanecem armazenados durante a execução. Assim, o espaço auxiliar depende das estruturas mantidas simultaneamente e da maior tabela utilizada durante uma comparação, não sendo multiplicado pela quantidade de comparações realizadas.
 
 ## Casos de Teste
 
