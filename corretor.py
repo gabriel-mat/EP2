@@ -86,7 +86,7 @@ def sugerirCorrecoes(
 
     memo = cache.get(palavra)
 
-    if memo != None:
+    if memo is not None:
         return memo
 
     tuplas = []

@@ -169,6 +169,28 @@ Para cada palavra do dicionário, a função:
 
 Como não existe limite máximo de distância, todas as palavras do dicionário são consideradas candidatas.
 
+### Otimização com Cache (Reaproveitamento de Sugestões)
+
+Como o dicionário completo (`br-utf8.txt`) possui centenas de milhares de palavras distintas, calcular a distância de Levenshtein por Programação Dinâmica contra todo o dicionário para cada ocorrência desconhecida gera um custo computacional alto quando uma mesma palavra se repete no texto.
+
+Para evitar esse retrabalho, foi implementado um cache em memória usando um dicionário Python (tabela hash) chamado `cache`, inicializado vazio. Cada chave corresponde a uma palavra desconhecida já convertida para minúsculas (preservando acentos e cedilha), e o valor associado é a lista com até $k$ pares `(candidata, distancia)` já ordenados por distância crescente e desempate lexicográfico padrão do Python (no EP, $k = 3$).
+
+**Funcionamento:**
+
+1. Antes de percorrer o dicionário, a função `sugerirCorrecoes` consulta `cache.get(palavra)`.
+2. Caso a palavra já esteja armazenada (acerto no cache), a função retorna diretamente a lista de sugestões salva, sem recalcular as distâncias nem reordenar as candidatas.
+3. Caso a palavra ainda não esteja no cache (falta no cache), a função percorre todo o dicionário usando `distanciaLevenshtein`, ordena as candidatas por `(distancia, candidata)`, armazena as $k$ primeiras em `cache[palavra]` e retorna essa mesma lista.
+
+**Preservação das regras do enunciado:**
+
+- O cache reaproveita apenas o cálculo das sugestões e não omite ocorrências no relatório. O laço principal continua registrando cada aparição de palavra desconhecida na ordem de leitura, mantendo sua grafia original (maiúsculas e minúsculas), linha e coluna.
+- Como as chaves são armazenadas em minúsculas, variações como `"Cnta"`, `"cnta"` e `"CNTA"` compartilham a mesma entrada no cache, já que a consulta e o cálculo de distância não diferenciam maiúsculas de minúsculas.
+- Os resultados produzidos são exatamente idênticos aos obtidos sem o uso do cache.
+
+**Observação de escopo:**
+
+Como o cache é global e indexado apenas pela palavra em minúsculas, esta abordagem parte do princípio de que o dicionário carregado e o valor de $k$ ($3$) permanecem constantes durante toda a execução do programa pela linha de comando.
+
 ### Processamento Principal
 
 O programa principal executa as seguintes etapas:
@@ -265,6 +287,31 @@ Após os cálculos, a lista com as $D$ candidatas é ordenada. Como a ordenaçã
 Para as $U$ ocorrências desconhecidas, considerando os comprimentos individuais das palavras, o custo total dessa etapa é:
 
 $$O\left(\sum_{u=1}^{U}\sum_{w \in dicionario}(|u|+1)(|w|+1)+UD\log D\right)$$
+
+**Análise de tempo e espaço do cache**
+
+Sejam:
+
+- $U_d$: número de palavras desconhecidas distintas em minúsculas ($U_d \le U$);
+- $k$: quantidade máxima de sugestões ($k = 3$);
+- $\vert{}u\vert{}$ e $\vert{}w\vert{}$: comprimentos da palavra desconhecida $u$ e da palavra $w \in \text{dicionario}$, respectivamente;
+- $m_{\max}$: comprimento máximo das palavras desconhecidas no texto.
+
+Sem o cache, cada uma das $U$ ocorrências desconhecidas exigiria percorrer todas as palavras do dicionário, construir as tabelas de Programação Dinâmica de custo $(\vert{}u\vert{} + 1)(\vert{}w\vert{} + 1)$ e ordenar os $D$ pares em $O(D \log D)$ comparações, resultando em:
+
+$$
+O\left(\sum_{u=1}^{U}\sum_{w \in dicionario}(\vert{}u\vert{}+1)(\vert{}w\vert{}+1)+UD\log D\right)
+$$
+
+Com o cache, esse processamento completo ocorre somente para as $U_d$ palavras desconhecidas distintas. As $U - U_d$ repetições são atendidas por consulta direta em tabela hash, com custo médio $O(1)$ para acesso (ou $O(\vert{}u\vert{})$ considerando o cálculo do hash da chave), resultando em:
+
+$$
+O\left(\sum_{u=1}^{U_d}\sum_{w \in dicionario}(\vert{}u\vert{}+1)(\vert{}w\vert{}+1) + U_d D \log D + (U - U_d) m_{\max}\right)
+$$
+
+No pior caso, quando nenhuma palavra desconhecida se repete ($U_d = U$), a complexidade assintótica de tempo é equivalente à da versão sem cache, acrescida apenas do custo de inserção e consulta no dicionário de cache. Na prática, quanto maior a repetição de palavras ausentes no texto, maior é a redução no tempo total de execução.
+
+Em relação ao espaço, o cache armazena até $U_d$ chaves de comprimento até $m_{\max}$ e, para cada uma, uma lista com até $k$ pares `(candidata, distancia)`. Como as candidatas em Python reaproveitam as referências às strings já presentes no dicionário em memória, o espaço adicional exigido pelo cache é $O(U_d(m_{\max} + k))$, valor pequeno frente ao espaço ocupado pelo dicionário completo.
 
 **Complexidade total**
 
