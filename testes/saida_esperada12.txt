@@ -1,0 +1,6 @@
+TOTAL_PALAVRAS 1
+TOTAL_DESCONHECIDAS 1
+1 1 cazass 3
+cacas 2
+cagais 2
+cagas 2

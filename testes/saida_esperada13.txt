@@ -1,0 +1,6 @@
+TOTAL_PALAVRAS 1
+TOTAL_DESCONHECIDAS 1
+1 1 casx 3
+casa 1
+case 1
+caso 1

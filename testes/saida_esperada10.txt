@@ -1,0 +1,18 @@
+TOTAL_PALAVRAS 6
+TOTAL_DESCONHECIDAS 4
+1 1 xylophone 3
+celofane 5
+clone 5
+colecione 5
+1 11 xylophone 3
+celofane 5
+clone 5
+colecione 5
+1 26 xylophone 3
+celofane 5
+clone 5
+colecione 5
+2 6 xylophone 3
+celofane 5
+clone 5
+colecione 5

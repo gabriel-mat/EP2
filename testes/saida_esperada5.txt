@@ -1,0 +1,10 @@
+TOTAL_PALAVRAS 9
+TOTAL_DESCONHECIDAS 2
+1 11 caza 3
+caca 1
+cada 1
+caga 1
+2 11 Cazza 3
+azia 2
+cabia 2
+cabra 2

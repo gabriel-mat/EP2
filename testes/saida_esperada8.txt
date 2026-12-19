@@ -1,0 +1,10 @@
+TOTAL_PALAVRAS 10
+TOTAL_DESCONHECIDAS 2
+1 8 chuvva 3
+chuva 1
+chiava 2
+chova 2
+2 13 computadore 3
+computador 1
+computadores 1
+computado 2

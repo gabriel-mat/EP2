@@ -1,0 +1,18 @@
+TOTAL_PALAVRAS 17
+TOTAL_DESCONHECIDAS 4
+1 17 palmeirass 3
+palmeiras 1
+palmeira 2
+baleeiras 3
+2 6 cnta 3
+anta 1
+canta 1
+cata 1
+2 13 Sabiá 3
+sabia 1
+saciá 1
+adiá 2
+3 14 aquu 3
+aqui 1
+acua 2
+acue 2

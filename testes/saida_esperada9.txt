@@ -1,0 +1,14 @@
+TOTAL_PALAVRAS 5
+TOTAL_DESCONHECIDAS 3
+1 9 livor 3
+licor 1
+alvor 2
+favor 2
+1 16 progrma 3
+programa 1
+procria 2
+programai 2
+2 16 algoritimo 3
+algoritmo 1
+algoritmos 2
+algarismo 3

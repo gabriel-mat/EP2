@@ -1,0 +1,14 @@
+TOTAL_PALAVRAS 3
+TOTAL_DESCONHECIDAS 3
+1 1 casaa 3
+casa 1
+casaca 1
+casada 1
+1 7 cas 3
+as 1
+cai 1
+cais 1
+1 11 caza 3
+caca 1
+cada 1
+caga 1

@@ -1,0 +1,14 @@
+TOTAL_PALAVRAS 8
+TOTAL_DESCONHECIDAS 3
+1 19 bém 3
+bem 1
+bom 1
+além 2
+1 34 nao 3
+ao 1
+na 1
+nabo 1
+1 48 certoo 3
+certo 1
+certos 1
+acerto 2

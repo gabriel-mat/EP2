@@ -1,0 +1,18 @@
+TOTAL_PALAVRAS 17
+TOTAL_DESCONHECIDAS 4
+1 17 palmeirass 3
+a None
+aarão None
+aba None
+2 6 cnta 3
+a None
+aarão None
+aba None
+2 13 Sabiá 3
+a None
+aarão None
+aba None
+3 14 aquu 3
+a None
+aarão None
+aba None

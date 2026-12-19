@@ -1,0 +1,10 @@
+TOTAL_PALAVRAS 6
+TOTAL_DESCONHECIDAS 2
+1 7 computadore 3
+computador 1
+computadores 1
+computado 2
+4 12 progrma 3
+programa 1
+procria 2
+programai 2
