@@ -8,9 +8,8 @@ link vídeo:
 
 import sys
 
-
+# Carrega o dicionário, mantendo apenas palavras válidas e sem repetições
 def carregarDicionario(caminho: str) -> set:
-    # Carrega o dicionário, mantendo apenas palavras válidas e sem repetições
     dicionario = set()
     with open(caminho, "r", encoding="utf-8") as arquivo:
         for linha in arquivo:
@@ -19,10 +18,9 @@ def carregarDicionario(caminho: str) -> set:
                 dicionario.add(palavra)
     return dicionario
 
-
+# Extrai as palavras do texto, registrando sua linha e coluna inicial
 def extrairPalavras(texto: str) -> list[tuple[int, int, str]]:
-    # Extrai as palavras do texto, registrando sua linha e coluna inicial
-    linhas = texto.split("\n")
+    linhas = texto.splitlines()
     linha = 1
     tuplas = []
 
@@ -47,12 +45,9 @@ def extrairPalavras(texto: str) -> list[tuple[int, int, str]]:
 
     return tuplas
 
-
+# Calcula a distância de Levenshtein entre duas palavras usando programação dinâmica
+# através da construção e o preenchimento iterativo de uma tabela bidimensional
 def distanciaLevenshtein(a: str, b: str) -> int:
-    """
-    # Calcula a distância de Levenshtein entre duas palavras usando programação dinâmica
-    # através da construção e o preenchimento iterativo de uma tabela bidimensional
-    """
     x, y = len(a), len(b)
     tab = [[0] * (y + 1) for _ in range(x + 1)]
 
@@ -75,11 +70,8 @@ def distanciaLevenshtein(a: str, b: str) -> int:
 
     return tab[x][y]
 
-
-def sugerirCorrecoes(
-    palavra: str, dicionario: set, k: int = 3
-) -> list[tuple[str, int]]:
-    # Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
+# Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
+def sugerirCorrecoes(palavra: str, dicionario: set, k: int = 3) -> list[tuple[str, int]]:
     tuplas = []
 
     for registro in dicionario:
@@ -90,16 +82,20 @@ def sugerirCorrecoes(
 
     return tuplas[:k]
 
+# Formata os resultados no padrão de saída definido pelo enunciado
+def formatar_saida(
+    palavras_desconhecidas: list[tuple[int, int, str]],
+    sugestoes_desconhecidas: list[list[tuple[str, int]]],
+    total_palavras: int
+) ->  str:
 
-def formatar_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavras):
-    # Formata os resultados no padrão de saída definido pelo enunciado
     linhas = [
         f"TOTAL_PALAVRAS {total_palavras}",
         f"TOTAL_DESCONHECIDAS {len(palavras_desconhecidas)}",
     ]
 
     for i in range(len(palavras_desconhecidas)):
-        palavra, linha, coluna = palavras_desconhecidas[i]
+        linha, coluna, palavra = palavras_desconhecidas[i]
         sugestoes = sugestoes_desconhecidas[i]
 
         linhas.append(f"{linha} {coluna} {palavra} {len(sugestoes)}")
@@ -109,11 +105,14 @@ def formatar_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavr
 
     return "\n".join(linhas) + "\n"
 
-
+# Escreve o resultado formatado no arquivo de saída
 def escrever_saida(
-    palavras_desconhecidas, sugestoes_desconhecidas, total_palavras, arquivo_saida
-):
-    # Escreve o resultado formatado no arquivo de saída
+    palavras_desconhecidas: list[tuple[int, int, str]],
+    sugestoes_desconhecidas: list[list[tuple[str, int]]],
+    total_palavras: int,
+    arquivo_saida: str
+) -> None:
+
     saida = formatar_saida(
         palavras_desconhecidas, sugestoes_desconhecidas, total_palavras
     )
@@ -123,8 +122,6 @@ def escrever_saida(
 
 
 if __name__ == "__main__":
-    # python corretor.py br-utf8.txt entrada.txt saida.txt
-
     if len(sys.argv) < 4:
         print(
             "O comando deve ser no formato 'python corretor.py br-utf8.txt entrada.txt saida.txt'"
@@ -135,7 +132,6 @@ if __name__ == "__main__":
     arquivo_entrada = sys.argv[2]
     arquivo_saida = sys.argv[3]
 
-    dicionario = set()
     dicionario = carregarDicionario(arquivo_dicionario)
 
     with open(arquivo_entrada, "r", encoding="utf-8") as f:
@@ -148,7 +144,7 @@ if __name__ == "__main__":
     for linha, coluna, palavra in palavras_texto:
         if palavra.lower() not in dicionario:
             sugestoes = sugerirCorrecoes(palavra.lower(), dicionario, 3)
-            palavras_desconhecidas.append((palavra, linha, coluna))
+            palavras_desconhecidas.append((linha, coluna, palavra))
             sugestoes_desconhecidas.append(sugestoes)
 
     escrever_saida(
