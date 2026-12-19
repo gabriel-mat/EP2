@@ -388,9 +388,4 @@ Durante o desenvolvimento do trabalho, foram utilizadas ferramentas de Inteligê
 - elaboração das saídas esperadas dos casos de teste, de forma independente da implementação do algoritmo, permitindo utilizá-las como referência para a comparação dos resultados;
 - revisão e sugestões de melhorias em partes pontuais da implementação.
 
-<<<<<<< HEAD
 As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes compreendem e são capazes de explicar a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
-=======
-As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes compreendem e são capazes de explicar 
-a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
->>>>>>> da687ab557b98f9a920ee92d2f4661a1617bca32
