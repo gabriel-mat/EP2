@@ -3,10 +3,11 @@ Gabriel Mateus Souza - RA 832254
 Letícia Ramos Fernandes - RA 834748
 Otávio Inácio de Oliveira - RA 831718
 
-link vídeo: 
+link vídeo:
 """
 
 import sys
+
 
 def carregarDicionario(caminho: str) -> set:
     # Carrega o dicionário, mantendo apenas palavras válidas e sem repetições
@@ -19,9 +20,9 @@ def carregarDicionario(caminho: str) -> set:
     return dicionario
 
 
-def extrairPalavras(texto: str)-> list[tuple[int, int, str]]:
+def extrairPalavras(texto: str) -> list[tuple[int, int, str]]:
     # Extrai as palavras do texto, registrando sua linha e coluna inicial
-    linhas = texto.split('\n')
+    linhas = texto.split("\n")
     linha = 1
     tuplas = []
 
@@ -38,27 +39,46 @@ def extrairPalavras(texto: str)-> list[tuple[int, int, str]]:
                     colunaInicial = coluna
                 palavra += c
             coluna += 1
-        
+
         if palavra:
             tuplas.append((linha, colunaInicial, palavra))
 
         linha += 1
 
-        
-            
     return tuplas
-    
-def distanciaLevenshtein(a : str, b: str)-> int: 
+
+
+def distanciaLevenshtein(a: str, b: str) -> int:
     """
     # Calcula a distância de Levenshtein entre duas palavras usando programação dinâmica
     # através da construção e o preenchimento iterativo de uma tabela bidimensional
     """
+    x, y = len(a), len(b)
+    tab = [[0] * (y + 1) for _ in range(x + 1)]
+
+    # Casos básicos (alguma sequência vazia)
+    for l in range(x + 1):
+        tab[l][0] = l
+    for c in range(y + 1):
+        tab[0][c] = c
+
+    # Recorrência
+    for l in range(1, x + 1):
+        for c in range(1, y + 1):
+            custo = 0 if a[l - 1] == b[c - 1] else 1
+
+            tab[l][c] = min(
+                tab[l - 1][c - 1] + custo,  # manutenção ou substituição
+                tab[l - 1][c] + 1,  # remoção de a[l - 1]
+                tab[l][c - 1] + 1,  # inserção de b[c - 1]
+            )
+
+    return tab[x][y]
 
 
-
-    return
-
-def sugerirCorrecoes(palavra: str, dicionario: set, k: int = 3) -> list[tuple[str, int]]:
+def sugerirCorrecoes(
+    palavra: str, dicionario: set, k: int = 3
+) -> list[tuple[str, int]]:
     # Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
     tuplas = []
 
@@ -70,11 +90,12 @@ def sugerirCorrecoes(palavra: str, dicionario: set, k: int = 3) -> list[tuple[st
 
     return tuplas[:k]
 
+
 def formatar_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavras):
     # Formata os resultados no padrão de saída definido pelo enunciado
     linhas = [
         f"TOTAL_PALAVRAS {total_palavras}",
-        f"TOTAL_DESCONHECIDAS {len(palavras_desconhecidas)}"
+        f"TOTAL_DESCONHECIDAS {len(palavras_desconhecidas)}",
     ]
 
     for i in range(len(palavras_desconhecidas)):
@@ -88,12 +109,13 @@ def formatar_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavr
 
     return "\n".join(linhas) + "\n"
 
-def escrever_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavras, arquivo_saida):
+
+def escrever_saida(
+    palavras_desconhecidas, sugestoes_desconhecidas, total_palavras, arquivo_saida
+):
     # Escreve o resultado formatado no arquivo de saída
     saida = formatar_saida(
-        palavras_desconhecidas,
-        sugestoes_desconhecidas,
-        total_palavras
+        palavras_desconhecidas, sugestoes_desconhecidas, total_palavras
     )
 
     with open(arquivo_saida, "w", encoding="utf-8") as f:
@@ -110,8 +132,8 @@ if __name__ == "__main__":
         exit(0)
 
     arquivo_dicionario = sys.argv[1]
-    arquivo_entrada= sys.argv[2]
-    arquivo_saida = sys.argv[3] 
+    arquivo_entrada = sys.argv[2]
+    arquivo_saida = sys.argv[3]
 
     dicionario = set()
     dicionario = carregarDicionario(arquivo_dicionario)
@@ -129,4 +151,9 @@ if __name__ == "__main__":
             palavras_desconhecidas.append((palavra, linha, coluna))
             sugestoes_desconhecidas.append(sugestoes)
 
-    escrever_saida(palavras_desconhecidas, sugestoes_desconhecidas, len(palavras_texto), arquivo_saida)
+    escrever_saida(
+        palavras_desconhecidas,
+        sugestoes_desconhecidas,
+        len(palavras_texto),
+        arquivo_saida,
+    )
