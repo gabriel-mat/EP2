@@ -117,7 +117,7 @@ def executar_teste(teste, dicionario, diretorio_temporario):
                     palavra_minuscula, dicionario, 3
                 )
 
-            palavras_desconhecidas.append((palavra, linha, coluna))
+            palavras_desconhecidas.append((linha, coluna, palavra))
             sugestoes_desconhecidas.append(cache[palavra_minuscula])
 
     # Gera a saída em um arquivo temporário.
