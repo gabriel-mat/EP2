@@ -9,6 +9,7 @@ link vídeo:
 import sys
 
 def carregarDicionario(caminho: str) -> set:
+    # Carrega o dicionário, mantendo apenas palavras válidas e sem repetições
     dicionario = set()
     with open(caminho, "r", encoding="utf-8") as arquivo:
         for linha in arquivo:
@@ -19,6 +20,7 @@ def carregarDicionario(caminho: str) -> set:
 
 
 def extrairPalavras(texto: str)-> list[tuple[int, int, str]]:
+    # Extrai as palavras do texto, registrando sua linha e coluna inicial
     linhas = texto.split('\n')
     linha = 1
     tuplas = []
@@ -47,9 +49,17 @@ def extrairPalavras(texto: str)-> list[tuple[int, int, str]]:
     return tuplas
     
 def distanciaLevenshtein(a : str, b: str)-> int: 
+    """
+    # Calcula a distância de Levenshtein entre duas palavras usando programação dinâmica
+    # através da construção e o preenchimento iterativo de uma tabela bidimensional
+    """
+
+
+
     return
 
 def sugerirCorrecoes(palavra: str, dicionario: set, k: int = 3) -> list[tuple[str, int]]:
+    # Encontra as k palavras mais próximas, ordenando por distância e ordem alfabética
     tuplas = []
 
     for registro in dicionario:
@@ -60,28 +70,38 @@ def sugerirCorrecoes(palavra: str, dicionario: set, k: int = 3) -> list[tuple[st
 
     return tuplas[:k]
 
+def formatar_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavras):
+    # Formata os resultados no padrão de saída definido pelo enunciado
+    linhas = [
+        f"TOTAL_PALAVRAS {total_palavras}",
+        f"TOTAL_DESCONHECIDAS {len(palavras_desconhecidas)}"
+    ]
 
-def escrever_saida(palavras_desconhecidas,sugestoes_desconhecidas,total_palavras: int,arquivo_saida: str,) -> None:
+    for i in range(len(palavras_desconhecidas)):
+        palavra, linha, coluna = palavras_desconhecidas[i]
+        sugestoes = sugestoes_desconhecidas[i]
+
+        linhas.append(f"{linha} {coluna} {palavra} {len(sugestoes)}")
+
+        for candidata, distancia in sugestoes:
+            linhas.append(f"{candidata} {distancia}")
+
+    return "\n".join(linhas) + "\n"
+
+def escrever_saida(palavras_desconhecidas, sugestoes_desconhecidas, total_palavras, arquivo_saida):
+    # Escreve o resultado formatado no arquivo de saída
+    saida = formatar_saida(
+        palavras_desconhecidas,
+        sugestoes_desconhecidas,
+        total_palavras
+    )
+
     with open(arquivo_saida, "w", encoding="utf-8") as f:
-        f.write(f"TOTAL_PALAVRAS {total_palavras}\n")
-        f.write(f"TOTAL_DESCONHECIDAS {len(palavras_desconhecidas)}\n")
-
-
-        for i in range(len(palavras_desconhecidas)):
-            palavra, linha, coluna = palavras_desconhecidas[i]
-            sugestoes = sugestoes_desconhecidas[i]
-            
-            f.write(f"{linha} {coluna} {palavra} {len(sugestoes)}\n")
-
-            for candidata, distancia in sugestoes:
-                f.write(f"{candidata} {distancia}\n")
+        f.write(saida)
 
 
 if __name__ == "__main__":
-    """
-    python corretor.py br-utf8.txt entrada.txt saida.txt
-
-    """
+    # python corretor.py br-utf8.txt entrada.txt saida.txt
 
     if len(sys.argv) < 4:
         print(
