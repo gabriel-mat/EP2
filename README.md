@@ -26,7 +26,7 @@ As sugestões são ordenadas por distância crescente e, em caso de empate, pela
 
 **Requisitos:** Python 3.15.2. O programa utiliza apenas módulos da biblioteca padrão do Python.
 
-Para executar o programa, a partir da pasta do projeto:
+Para executar o programa, a partir da pasta do projeto execute:
 
 ```bash
 python corretor.py br-utf8.txt entrada.txt saida.txt
@@ -38,7 +38,7 @@ Os três argumentos são obrigatórios:
 - `entrada.txt`: arquivo contendo o texto a ser analisado;
 - `saida.txt`: arquivo em que será escrito o relatório de sugestões.
 
-**Entrada:** o arquivo contém o texto completo a ser analisado, podendo possuir uma ou mais linhas, parágrafos, linhas vazias, letras maiúsculas, acentos, pontuação e números. Não há cabeçalho ou contagem inicial de palavras.
+**Entrada:** o arquivo contém o texto completo a ser analisado, podendo possuir uma ou mais linhas, parágrafos, linhas vazias, letras maiúsculas, acentos, pontuação e números. 
 
 **Saída:** o relatório começa com duas linhas:
 
@@ -100,7 +100,7 @@ acue 2
 
 ## Organização e Funcionamento do Programa
 
-Todo o código está em `corretor.py`. A implementação está organizada em funções, cada uma responsável por uma etapa do processamento.
+Todo o código está em `corretor.py` e a implementação está organizada em funções, cada uma responsável por uma etapa do processamento.
 
 ### Carregamento do Dicionário
 
@@ -154,8 +154,6 @@ A função `distanciaLevenshtein(a, b)` calcula a distância entre duas sequênc
 
 O valor final `tab[4][5] = 2` indica distância 2 (substituição de `g` por `p`, seguida da inserção de `s` ao final).
 
-- **Complexidade:** o preenchimento completo da tabela leva tempo $\Theta((m+1)(n+1))$ e utiliza espaço $\Theta((m+1)(n+1))$.
-
 ### Seleção das Sugestões
 
 A função `sugerirCorrecoes(palavra, dicionario, k=3)` recebe uma palavra desconhecida, o conjunto de palavras do dicionário e a quantidade máxima de sugestões desejadas.
@@ -186,11 +184,9 @@ A grafia original das palavras é preservada para o relatório, enquanto a vers�
 
 ### Formatação da Saída
 
-A função `formatar_saida` organiza as informações em uma única string, seguindo exatamente o formato especificado no enunciado.
+A função `formatar_saida` organiza as informações em uma única string, seguindo exatamente o formato especificado no enunciado e a `escrever_saida` utiliza o resultado dessa formatação para gravar o relatório no arquivo de saída, com codificação UTF-8.
 
-A função `escrever_saida` utiliza o resultado da formatação para gravar o relatório no arquivo de saída, com codificação UTF-8.
-
-## Correção e Análise de Complexidade
+## Correção
 
 ### Correção do Cálculo da Distância de Levenshtein
 
@@ -212,6 +208,8 @@ Como a posição inicial é armazenada no momento em que o primeiro caractere de
 
 Além disso, como as palavras são armazenadas na ordem em que são encontradas, o processamento posterior mantém a ordem de ocorrência exigida pelo relatório.
 
+## Análise de Complexidade
+
 ### Complexidade de Tempo
 
 Para analisar a complexidade do programa, consideramos as seguintes variáveis:
@@ -226,11 +224,9 @@ Para analisar a complexidade do programa, consideramos as seguintes variáveis:
 
 **Carregamento do dicionário**
 
-A função `carregarDicionario` percorre todas as linhas do arquivo, realizando operações de remoção de espaços, conversão para minúsculas e verificação dos caracteres.
+A função `carregarDicionario` percorre todas as linhas do arquivo, realizando operações de remoção de espaços, conversão para minúsculas e verificação dos caracteres. Considerando $C$ como a quantidade total de caracteres das entradas do dicionário, o custo de leitura e processamento é $\Theta(C)$.
 
-Considerando $C$ como a quantidade total de caracteres das entradas do dicionário, o custo de leitura e processamento é $\Theta(C)$.
-
-A inserção das palavras no conjunto permite consultas de pertencimento em tempo esperado $O(1)$ por palavra.
+A inserção das palavras no conjunto permite consultas de pertencimento em tempo esperado $O(1)$ por palavra, considerando o custo das operações de hash como constante.
 
 **Extração das palavras**
 
@@ -252,7 +248,7 @@ $$O(P)$$
 
 Para cada ocorrência desconhecida, a função `sugerirCorrecoes` percorre as $D$ palavras distintas do dicionário e calcula a distância entre a palavra desconhecida e cada candidata.
 
-Para uma palavra desconhecida de comprimento $m$ e uma candidata de comprimento $n$, o cálculo da distância possui complexidade:
+Para uma palavra desconhecida de comprimento $m$ e uma candidata de comprimento $n$, a função `distanciaLevenshtein` constrói e preenche uma tabela com $(m+1)(n+1)$ células. Como cada célula realiza uma quantidade constante de operações, o cálculo da distância possui complexidade:
 
 $$\Theta((m+1)(n+1))$$
 
@@ -260,7 +256,7 @@ Assim, para uma ocorrência desconhecida, o custo de calcular todas as distânci
 
 $$\Theta\left(\sum_{w \in dicionario}(m+1)(|w|+1)\right)$$
 
-Após os cálculos, a lista com as $D$ candidatas é ordenada. Como a ordenação utiliza `sort()` do Python, seu custo é $O(D\log D)$ no pior caso.
+Após os cálculos, as $D$ candidatas são ordenadas pela distância e, em caso de empate, pela ordem alfabética. Como a ordenação utiliza `sort()` do Python, seu custo é $O(D\log D)$ no pior caso.
 
 Para as $U$ ocorrências desconhecidas, considerando os comprimentos individuais das palavras, o custo total dessa etapa é:
 
@@ -278,15 +274,15 @@ As principais estruturas utilizadas pelo programa são:
 
 - **Dicionário:** o conjunto armazena as $D$ palavras distintas, ocupando espaço proporcional à quantidade total de caracteres armazenados, $O(C)$.
 - **Texto de entrada:** o conteúdo completo do arquivo é armazenado em uma string, ocupando $O(L)$.
-- **Lista de palavras extraídas:** armazena as $P$ ocorrências, incluindo suas posições e grafias originais. Seu espaço é $O(P)$, além dos caracteres das palavras.
+- **Lista de palavras extraídas:** armazena as $P$ ocorrências, incluindo suas posições e grafias originais. Seu espaço é proporcional a $O(P+L)$.
 - **Tabela de Levenshtein:** para duas palavras de comprimentos $m$ e $n$, a tabela possui $(m+1)$ linhas e $(n+1)$ colunas, ocupando:
 
 $$\Theta((m+1)(n+1))$$
 
-- **Lista de sugestões:** durante o processamento de uma ocorrência desconhecida, são armazenados os pares correspondentes às $D$ candidatas, ocupando $O(D)$ posições, além dos caracteres das palavras.
-- **Resultados desconhecidos:** as ocorrências e suas respectivas sugestões são armazenadas até a geração do arquivo de saída, ocupando espaço proporcional ao número de ocorrências desconhecidas e às informações associadas.
+- **Lista de candidatas:** durante o processamento de uma ocorrência desconhecida, são armazenados temporariamente os pares correspondentes às $D$ candidatas e suas distâncias, ocupando $O(D)$ posições.
+- **Resultados desconhecidos:** as ocorrências e suas respectivas sugestões são armazenadas até a geração do arquivo de saída. Como são mantidas apenas as três melhores sugestões para cada ocorrência, esse armazenamento ocupa $O(U)$ posições, desconsiderando os caracteres das palavras.
 
-Como a tabela de distâncias é criada novamente para cada comparação, seu espaço pode ser reutilizado após o término de cada cálculo. Assim, considerando as estruturas mantidas simultaneamente, o espaço auxiliar depende principalmente do dicionário, do texto, das palavras extraídas, dos resultados armazenados e da maior tabela utilizada durante uma comparação.
+Como a tabela de distâncias e a lista de candidatas são criadas novamente para cada comparação ou ocorrência, seus espaços podem ser reutilizados após o término de cada processamento. Assim, considerando as estruturas mantidas simultaneamente, o espaço auxiliar depende principalmente do dicionário, do texto, das palavras extraídas, dos resultados armazenados e da maior tabela utilizada durante uma comparação.
 
 ## Casos de Teste
 
@@ -341,10 +337,8 @@ Os testes verificam:
 
 Durante o desenvolvimento do trabalho, foram utilizadas ferramentas de Inteligência Artificial (ChatGPT e Gemini) em algumas etapas:
 
-- apoio na revisão e organização do texto deste README;
-- esclarecimento da linguagem Python;
-- auxílio na análise de complexidade e na organização dos casos de teste;
+- apoio na revisão e organização do texto deste README, a partir de ideias, explicações e rascunhos elaborados pelo grupo;
+- elaboração das saídas esperadas dos casos de teste, de forma independente da implementação do algoritmo, permitindo utilizá-las como referência para a comparação dos resultados;
 - revisão e sugestões de melhorias em partes pontuais da implementação.
 
-As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes compreendem e são capazes de explicar 
-a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
+As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes compreendem e são capazes de explicar a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
