@@ -133,17 +133,28 @@ A função retorna uma lista de triplas `(linha, coluna, palavra)`, mantendo a o
 
 ### Cálculo da Distância de Levenshtein
 
-A função `distanciaLevenshtein(a, b)` é responsável por calcular a distância entre duas sequências de caracteres utilizando Programação Dinâmica.
+A função `distanciaLevenshtein(a, b)` calcula a distância entre duas sequências de caracteres `a` (comprimento $x = m$) e `b` (comprimento $y = n$) por meio de Programação Dinâmica, construindo e preenchendo iterativamente uma tabela bidimensional `tab` de dimensões $(m+1) \times (n+1)$.
 
-**[    
-    EXPLICAÇÃO DA IMPLEMENTAÇÃO:     
-    - Significado das células da tabela e definição dos subproblemas.
-    - Casos básicos e inicialização da primeira linha e da primeira coluna.
-    - Recorrência utilizada e justificativa de sua correção.
-    - Ordem de preenchimento da tabela.
-    - Exemplo de cálculo, ilustrando o preenchimento das células.
-    - Análise de complexidade de tempo e espaço. 
-]**
+- **Significado das células e subproblemas:** cada célula `tab[l][c]` armazena a distância mínima de edição entre os primeiros `l` caracteres de `a` e os primeiros `c` caracteres de `b`. A linha `0` e a coluna `0` representam o prefixo vazio ($\varepsilon$).
+- **Casos básicos:** transformar um prefixo de `l` caracteres na sequência vazia exige `l` remoções (`tab[l][0] = l` para $0 \le l \le m$); transformar a sequência vazia em um prefixo de `c` caracteres exige `c` inserções (`tab[0][c] = c` para $0 \le c \le n$).
+- **Recorrência:** para $1 \le l \le m$ e $1 \le c \le n$, calcula-se o custo de comparação `custo = 0` se `a[l - 1] == b[c - 1]` e `1` caso contrário (os índices têm deslocamento `-1` porque strings em Python começam em `0`). A célula recebe o mínimo entre três opções:
+  - `tab[l - 1][c - 1] + custo`: manutenção (se `custo = 0`) ou substituição (se `custo = 1`);
+  - `tab[l - 1][c] + 1`: remoção de `a[l - 1]`;
+  - `tab[l][c - 1] + 1`: inserção de `b[c - 1]`.
+- **Ordem de preenchimento:** após inicializar a primeira linha e a primeira coluna, a tabela é preenchida linha por linha, da esquerda para a direita. Como cada célula depende apenas das células acima, à esquerda e na diagonal superior esquerda, todas as dependências já estão calculadas. A resposta final está em `tab[m][n]`.
+- **Exemplo (`gato` → `patos`):**
+
+|   | $\varepsilon$ | p | a | t | o | s |
+|---|---|---|---|---|---|---|
+| $\varepsilon$ | 0 | 1 | 2 | 3 | 4 | 5 |
+| g | 1 | 1 | 2 | 3 | 4 | 5 |
+| a | 2 | 2 | 1 | 2 | 3 | 4 |
+| t | 3 | 3 | 2 | 1 | 2 | 3 |
+| o | 4 | 4 | 3 | 2 | 1 | 2 |
+
+O valor final `tab[4][5] = 2` indica distância 2 (substituição de `g` por `p`, seguida da inserção de `s` ao final).
+
+- **Complexidade:** o preenchimento completo da tabela leva tempo $\Theta((m+1)(n+1))$ e utiliza espaço $\Theta((m+1)(n+1))$.
 
 ### Seleção das Sugestões
 
@@ -183,7 +194,15 @@ A função `escrever_saida` utiliza o resultado da formatação para gravar o re
 
 ### Correção do Cálculo da Distância de Levenshtein
 
-**[    JUSTIFICATIVA DA CORREÇÃO DA RECORRÊNCIA     ]**
+A correção da recorrência pode ser justificada por indução sobre $i + j$:
+
+- **Base ($i = 0$ ou $j = 0$):** quando um dos prefixos é vazio, a única forma mínima de transformar um no outro é remover os $i$ caracteres de $a$ (distância $i$) ou inserir os $j$ caracteres de $b$ (distância $j$), o que corresponde aos casos básicos `tab[i][0] = i` e `tab[0][j] = j`.
+- **Passo indutivo ($i \ge 1$ e $j \ge 1$):** supondo que `tab[i - 1][j]`, `tab[i][j - 1]` e `tab[i - 1][j - 1]` contenham as distâncias mínimas de seus respectivos subproblemas, considere uma sequência ótima de operações que transforma o prefixo $a[0..i-1]$ em $b[0..j-1]$. Ela deve terminar em um de três casos:
+  1. remoção do caractere `a[i - 1]`, exigindo `tab[i - 1][j] + 1` operações;
+  2. inserção do caractere `b[j - 1]`, exigindo `tab[i][j - 1] + 1` operações;
+  3. alinhamento entre `a[i - 1]` e `b[j - 1]` (manutenção com custo `0` se forem iguais, ou substituição com custo `1` se forem diferentes), exigindo `tab[i - 1][j - 1] + custo` operações.
+
+Como essas três possibilidades cobrem todas as sequências válidas e cada uma delas tem custo ótimo obtido pela hipótese indutiva, tomar o mínimo entre elas garante que `tab[i][j]` armazena a menor distância possível entre os dois prefixos. Ao final, `tab[m][n]` contém a distância de Levenshtein entre `a` e `b`.
 
 ### Correção do Processamento do Texto
 
@@ -288,11 +307,9 @@ Os casos de teste contemplam os seguintes cenários:
 | `entrada08.txt` | Separadores | Números, hífens e apóstrofos separando palavras. |
 | `entrada09.txt` | Espaços e tabulações | Diferentes quantidades de espaços e tabulações. |
 | `entrada10.txt` | Palavra repetida | Ocorrências desconhecidas repetidas na mesma linha e em linhas diferentes. |
-| `entrada11.txt` | Inserção | Palavra que apresenta um caractere a mais em relação à candidata. |
-| `entrada12.txt` | Remoção | Palavra que apresenta um caractere a menos em relação à candidata. |
-| `entrada13.txt` | Substituição | Palavra com um caractere diferente em relação à candidata. |
-| `entrada14.txt` | Operações combinadas | Palavra que exige mais de uma operação para chegar à candidata. |
-| `entrada15.txt` | Empates | Mais de três candidatas com a mesma distância. |
+| `entrada11.txt` | Inserção, remoção e substituição | Palavras que exigem inserção, remoção ou substituição de um caractere. |
+| `entrada12.txt` | Operações combinadas | Palavra que exige mais de uma operação para chegar à candidata. |
+| `entrada13.txt` | Empates | Mais de três candidatas com a mesma distância. |
 
 Cada caso de teste possui um arquivo de entrada e seu respectivo arquivo de saída esperada.
 
@@ -322,11 +339,12 @@ Os testes verificam:
 
 ## Uso de Ferramentas de Inteligência Artificial
 
-Durante o desenvolvimento do trabalho, foram utilizadas ferramentas de Inteligência Artificial, como ChatGPT, em algumas etapas:
+Durante o desenvolvimento do trabalho, foram utilizadas ferramentas de Inteligência Artificial (ChatGPT e Gemini) em algumas etapas:
 
 - apoio na revisão e organização do texto deste README;
-- esclarecimento de dúvidas conceituais relacionadas à Programação Dinâmica e à distância de Levenshtein;
+- esclarecimento da linguagem Python;
 - auxílio na análise de complexidade e na organização dos casos de teste;
 - revisão e sugestões de melhorias em partes pontuais da implementação.
 
-As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes devem compreender e ser capazes de explicar a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
+As ferramentas foram utilizadas apenas como recursos auxiliares durante o desenvolvimento. Todos os integrantes compreendem e são capazes de explicar 
+a solução implementada, sendo responsáveis pelas decisões e pelo resultado final do trabalho.
