@@ -10,7 +10,7 @@ Prof. Dr. Eduardo Takeo Ueda
 - Letícia Ramos Fernandes — RA 834748
 - Otávio Inácio de Oliveira — RA 831718
 
-**Vídeo da apresentação:** [link do vídeo]
+**Vídeo da apresentação:** [https://photos.app.goo.gl/wtFv9kwz9yNp8r1P9]
 
 ## Visão Geral do Problema
 
